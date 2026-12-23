@@ -1,0 +1,7 @@
+{
+  "name": "patch-dash",
+  "description": "Leap seam to seam.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module"
+}
