@@ -1,0 +1,25 @@
+{
+  "name": "Patch Dash: The Runaway Stitch",
+  "short_name": "Patch Dash",
+  "description": "Leap seam to seam.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1f4a3a",
+  "theme_color": "#1f4a3a",
+  "icons": [
+    {
+      "src": "assets/ui/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ui/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
