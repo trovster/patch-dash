@@ -47,7 +47,7 @@ try {
     for (const c of stage.scene.children) if (!c.isLight && c !== pup.root && !c.isCamera && c.type !== 'Object3D') c.visible = false
     stage.sky.low.set('#35a89c'); stage.sky.high.set('#1c6f6c')
     for (let i = 0; i < 60; i++) pup.update({ x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: true, dashing: false, patched: true, sit: true, glad: false, mood: 'open', dt: 1 / 60, time: 1, calm: true })
-    pup.root.rotation.y = -0.95
+    pup.root.scale.setScalar(1); pup.root.rotation.y = -0.95
     const at = pup.head.getWorldPosition(camera.position.clone())
     camera.fov = 14; camera.position.set(at.x + 0.02, at.y + 0.4, 5.3); camera.lookAt(at.x + 0.02, at.y + 0.07, 0); camera.updateProjectionMatrix(); stage.shine(at.x, at.y, 3); stage.render(1)
   })()`)
@@ -55,7 +55,7 @@ try {
   await shot('brand/icon.png', { x: 0, y: 0, width: 512, height: 512, scale: 1 })
   for (const [name, size] of [['favicon-32', 32], ['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) execFileSync('sips', ['-z', size, size, join(ROOT, 'brand/icon.png'), '--out', join(ROOT, `public/assets/ui/${name}.png`)])
 
-  // The social card: Patch in the middle of a leap, with his stitch just ahead.
+  // The social card: Patch in the middle of a leap.
   await open('?level=1-1&x=57', 1200, 630, 1)
   await run(`(() => {
     game.tick = () => {}
@@ -63,14 +63,13 @@ try {
     document.querySelectorAll('#hud, .top').forEach(e => e.style.visibility = 'hidden')
     run.step = () => {}; run.seconds = 1; run.time = 0.4; game.played = 9; game.state = 'playing'
     Object.assign(pup, { ...at, vx: 7, vy: 3, grounded: false, face: 1 }); game.was = { ...at }
-    game.spots = [{ x: 77.1, y: 4 }, { x: 77.2, y: 4 }]; game.at = 0; game.hop = 0
     game.face = { mood: 'happy', until: 1e9 }
     for (let i = 0; i < 40; i++) { Object.assign(eye, { x: 72, y: 4.3, ahead: -2.35, zoom: 0.54 }); game.time += 1 / 60; game.hop = 0; game.draw(1 / 60, false) }
-    game.stage.render(1)
+    game.runaway.root.visible = game.things.thread.visible = false; for (const p of game.things.pegs) p.root.visible = false; game.stage.render(1)
     const logo = document.querySelector('.logo').cloneNode(); logo.className = ''
-    logo.style.cssText = 'position:absolute;z-index:8;left:36px;top:22px;width:600px;height:auto;filter:drop-shadow(0 8px 14px rgb(8 32 24 / 0.5))'
+    logo.style.cssText = 'position:absolute;z-index:8;left:8px;top:16px;width:640px;height:auto;filter:drop-shadow(0 8px 14px rgb(8 32 24 / 0.5))'
     const line = document.createElement('p'); line.textContent = 'Leap seam to seam.'
-    line.style.cssText = 'position:absolute;z-index:8;left:36px;top:398px;width:600px;margin:0;text-align:center;color:#fff;font-size:56px;font-weight:800;text-shadow:0 3px 0 rgb(8 32 24 / 0.8),0 0 18px rgb(8 32 24 / 0.8)'
+    line.style.cssText = 'position:absolute;z-index:8;left:8px;top:412px;width:640px;margin:0;text-align:center;color:#fff;font-size:42px;font-weight:800;text-shadow:0 3px 0 rgb(8 32 24 / 0.8),0 0 18px rgb(8 32 24 / 0.8)'
     game.app.append(logo, line)
   })()`)
   await sleep(300)

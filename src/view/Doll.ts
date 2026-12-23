@@ -6,11 +6,9 @@ import { Maker, ball, cloth, cord, cut, hard, hem, lathe, pompom, seam, stuff } 
 const TAU = Math.PI * 2, R = 0.88, BIG = 1.14, LIFT = 0.86
 export type Mood = 'open' | 'blink' | 'happy'
 
-/** Denim, who holds the lead. She's the doll from Bobble Up, standing on y = 0 and looking at the camera. */
+/** Denim, who waits at the finish. She's the doll from Bobble Up, standing on y = 0 and looking at the camera. */
 export class Doll {
   readonly root = new Group()
-  /** Where the lead is held. */
-  readonly hand = new Group()
   private body = new Group()
   private head = new Group()
   private arms: Group[] = []
@@ -32,7 +30,6 @@ export class Doll {
     for (const side of [-1, 1]) {
       const arm = new Group(); arm.position.set(side * 0.33, 0.86, 0.02)
       arm.add(new Maker().add(jumper, new CapsuleGeometry(0.105, 0.24, 5, 14).translate(0, -0.18, 0)).add(stripe, new TorusGeometry(0.095, 0.04, 8, 18).rotateX(Math.PI / 2).translate(0, -0.33, 0)).add(skin, ball(0.125, 16).translate(0, -0.43, 0)).build())
-      if (side > 0) { this.hand.position.y = -0.45; arm.add(this.hand) }
       this.arms.push(arm); this.body.add(arm)
       const leg = new Group(); leg.position.set(side * 0.2, 0.36, 0)
       leg.add(new Maker().add(jean, new CapsuleGeometry(0.1, 0.12, 4, 12).translate(0, -0.12, 0)).add(cloth('felt', '#ffb81c', 2), stuff(new SphereGeometry(0.19, 20, 12, 0, TAU, 0, Math.PI / 2).scale(0.95, 0.95, 1.4), 0.008, 7).translate(0, -0.33, 0.05)).add(thread, new CylinderGeometry(0.19, 0.19, 0.05, 20).scale(0.97, 1, 1.42).translate(0, -0.335, 0.05)).build())

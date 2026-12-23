@@ -18,7 +18,7 @@ import { cloth, cord } from './Props.ts'
 import { Puppy } from './Puppy.ts'
 import type { Mood } from './Puppy.ts'
 import { Stage } from './Stage.ts'
-import { BUTTONS, RED, Runaway, Things, goal } from './Things.ts'
+import { BUTTONS, RED, Runaway, Things, goal, kennel } from './Things.ts'
 
 type State = 'title' | 'playing' | 'ended' | 'results' | 'paused'
 /** Vibration: milliseconds on, off, on… */
@@ -59,6 +59,7 @@ export class Game {
   private runaway = new Runaway()
   private effects = new Effects()
   private goal = goal()
+  private kennel = kennel()
   private lead = new Group()
   private fray = new Group()
   private sound?: Sound
@@ -101,8 +102,9 @@ export class Game {
     this.ui = Object.fromEntries(IDS.map(id => [id, document.getElementById(id)!])) as typeof this.ui
     const canvas = app.querySelector('canvas')!
     this.stage = new Stage(canvas); this.stage.sky.up = 1
-    this.stage.scene.add(this.pup.root, this.doll.root, this.runaway.root, this.effects.root, this.goal, this.lead, this.fray)
-    this.doll.root.scale.setScalar(0.72); this.runaway.root.scale.setScalar(0.95)
+    this.stage.scene.add(this.pup.root, this.doll.root, this.runaway.root, this.effects.root, this.goal, this.kennel, this.lead, this.fray)
+    // He looks a little bigger than the rules think he is, so near misses are misses.
+    this.pup.root.scale.setScalar(1.2); this.doll.root.scale.setScalar(0.72); this.runaway.root.scale.setScalar(0.95)
 
     this.input = new Input(document.getElementById('thumbs')!, {
       pause: () => (this.state === 'paused' ? this.resume() : this.pause()),
@@ -206,6 +208,7 @@ export class Game {
     sky.low.set(look.sky.low); sky.high.set(look.sky.high); key.color.set(look.light.key); key.intensity = look.light.power; fill.color.set(look.light.above); fill.groundColor.set(look.light.below); fill.intensity = look.light.fill
     this.goal.position.set(level.finish.x + 0.4, level.finish.y, 0)
     const { x, y } = level.start
+    this.kennel.position.set(x - 1.95, y, -0.5); this.kennel.rotation.y = 0.3
     this.was = { x, y }; this.eye = { x, y, ahead: 0, zoom: 1 }; this.owed = this.played = this.jolt = 0; this.face = { mood: 'open', until: 0 }; this.told = false
     this.pup.face(1); this.effects.clear(); this.doll.feel('open')
 
@@ -325,14 +328,14 @@ export class Game {
     const t = run.ended ? 1 : clamp(this.owed / STEP, 0, 1), far = Math.abs(pup.x - this.was.x) > 2, x = far ? pup.x : lerp(this.was.x, pup.x, t), y = far ? pup.y : lerp(this.was.y, pup.y, t)
     const upright = height > width, ratio = width / height, dash = run.dashing, look = LOOKS[this.sheet.world]!
 
-    // The picture. The title is close in on Denim and Patch, with room for the quilt beside them or above.
-    const out = title ? 0 : calm ? 1 : smooth(0, RISE, this.played), wide = upright ? ACROSS.up : Math.max(ACROSS.wide, ACROSS.low * ratio), near = upright ? Math.max(6.4, 13.6 * ratio) : (height < 500 ? 7.4 : 6.6) * ratio
+    // The picture. The title is close in on Patch and his kennel, with room for the quilt beside them or above.
+    const out = title ? 0 : calm ? 1 : smooth(0, RISE, this.played), wide = upright ? ACROSS.up : Math.max(ACROSS.wide, ACROSS.low * ratio), near = upright ? Math.max(7.2, 13.6 * ratio) : (height < 500 ? 8.8 : 8.1) * ratio
     eye.ahead += ((over ? (upright ? 0.9 : wide * 0.26) : pup.face * wide * (dash ? 0.2 : 1 / 6)) - eye.ahead) * k(over ? 3 : 2.6)
     const floor = pup.grounded ? pup.y : pup.y < eye.y - 0.5 ? pup.y + 0.5 : pup.y > eye.y + 4.4 ? pup.y - 4.4 : eye.y
     // At the end they move over, to make room for the results.
     eye.y += (Math.max(floor, 1.5) + (over && upright ? wide / ratio * 0.2 : 0) - eye.y) * k(pup.y < eye.y ? 7 : 4.5); eye.zoom += ((dash ? 1.16 : over ? 0.8 : 1) - eye.zoom) * k(dash ? 3 : 1.8)
     const across = lerp(near, wide * eye.zoom, out), tall = across / ratio, short = Math.min(across, tall)
-    const start = level.start.x - 0.75, titleX = upright ? start + 0.1 : start + across * 0.24, titleY = level.start.y + tall * (upright ? 0.47 : 0.27)
+    const start = level.start.x - 0.75, titleX = upright ? start - 0.45 : start + across * 0.25, titleY = level.start.y + tall * (upright ? 0.478 : 0.31)
     const playX = clamp(x + eye.ahead, across * 0.36, over ? Infinity : level.wide - across * 0.22), playY = eye.y + 2.2 + (upright ? tall * 0.035 : 0)
     const jolt = this.jolt * this.jolt, shake = (n: number) => jolt * 0.35 * Math.sin(time * n), cx = lerp(titleX, playX, out) + shake(61), cy = lerp(titleY, playY, out) + shake(73), away = short / 2 / Math.tan(HALF)
     this.jolt = Math.max(0, this.jolt - dt * 2.6)
@@ -351,11 +354,12 @@ export class Game {
     if (dash && dt && !calm) effects.stream(x, y, pup.face, dt)
     if (pup.grounded && !over && this.state === 'playing') { this.stride += Math.abs(pup.vx) * dt; if (this.stride > 1.25) { this.stride = 0; this.sound?.paw(...look.paws); if (Math.abs(pup.vx) > 5) effects.dust(x - pup.face * 0.4, y, look.land.top, 1, pup.face) } }
 
-    // Denim, first at one end and then at the other.
-    const there = x > level.wide / 2, home = there ? level.finish : level.start, glad = over ? 1 : 0
-    this.doll.root.position.set(home.x + (there ? 1.5 : -1.5), home.y, -0.25); this.doll.root.visible = Math.abs(home.x - cx) < across
-    this.doll.update(time, dt, glad, there ? -0.5 : 0.55, calm)
-    this.goal.visible = Math.abs(level.finish.x - cx) < across
+    // His kennel at one end, and Denim waiting at the other. In a chase, the ground goes from under the kennel.
+    const gone = Math.max(0, run.undone - level.start.x + 1.4)
+    this.kennel.visible = Math.abs(level.start.x - cx) < across && gone < 6
+    this.kennel.position.y = level.start.y - gone * gone * 0.5; this.kennel.rotation.z = gone * 0.16
+    this.goal.visible = this.doll.root.visible = Math.abs(level.finish.x - cx) < across
+    this.doll.root.position.set(level.finish.x + 1.5, level.finish.y, -0.25); this.doll.update(time, dt, over ? 1 : 0, -0.5, calm)
     this.leash(waiting && x < level.start.x + 0.5)
 
     this.flee(dt, x, across, pup.vx, over)
@@ -382,11 +386,11 @@ export class Game {
     if (caught) runaway.update(x + 0.75, this.run.pup.y + 0.35, 0.5 + 0.2 * Math.sin(time * 8), true, time)
     else runaway.update(lerp(a.x, b.x, t), lerp(a.y, b.y, t), t, false, time)
   }
-  /** The lead, from Denim's hand to his collar. */
+  /** The lead, from the ring on his kennel to his collar. */
   private leash(on: boolean) {
     this.lead.visible = on
     if (!on || this.lead.children.length || !this.time) return
-    const a = this.doll.hand.getWorldPosition(new Vector3()), b = this.pup.collar.getWorldPosition(new Vector3()), sag = Math.max(this.run.level.start.y + 0.16, Math.min(a.y, b.y) - 0.3)
+    const a = this.kennel.localToWorld(new Vector3(0.72, 0.22, 0.86)), b = this.pup.collar.getWorldPosition(new Vector3()), sag = Math.max(this.run.level.start.y + 0.16, Math.min(a.y, b.y) - 0.5)
     const mesh = new Mesh(cord([[a.x, a.y, a.z + 0.1], [lerp(a.x, b.x, 0.4), sag, 0.3], [lerp(a.x, b.x, 0.75), sag + 0.05, 0.2], [b.x, b.y, b.z]], 0.03, false, 30), cloth('cord', '#2f8fb0', 2))
     mesh.castShadow = true; mesh.frustumCulled = false; this.lead.add(mesh)
   }

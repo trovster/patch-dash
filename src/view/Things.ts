@@ -1,4 +1,4 @@
-import { BoxGeometry, CanvasTexture, CapsuleGeometry, Color, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Quaternion, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import { BoxGeometry, CanvasTexture, CapsuleGeometry, Color, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Path, Quaternion, SRGBColorSpace, Shape, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
 import type { BufferGeometry, MeshStandardMaterial, Object3D } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { REEL, SNIP, BEAT, beat, flit, where } from '../sim/Level.ts'
@@ -265,4 +265,19 @@ export const goal = () => once('goal', () => {
   maker.add(hard('#fff3dc', 0.9), cord(Array.from({ length: 9 }, (_, i) => { const x = -1.7 + i * 0.425; return [x, dip(x), -1.1] as [number, number, number] }), 0.03))
   for (let i = 0; i < 6; i++) { const x = -1.4 + i * 0.56; maker.add(cloth('felt', ['#e8563f', '#ffc531', '#35a89c'][i % 3]!, 1, 0.08), cut([[-0.22, 0], [0.22, 0], [0, -0.5]], 0.06, 0.02).translate(x, dip(x), -1.1)) }
   return maker.build()
+})
+
+/** Patch's kennel, where a level starts: an A, like the one in the logo, with his name for its bar. */
+export const kennel = () => once('kennel', () => {
+  const wood = cloth('wood', '#d79a58', 0.6), red = cloth('cord', '#dc4a2c', 1.4), dark = cloth('felt', '#3a2018', 1), thread = cloth('felt', '#fff3dc', 2), H = 2.55, W = 1.36, lean = Math.atan2(W, H), long = Math.hypot(W, H)
+  const front = new Shape([[-1.1, 0.1], [1.1, 0.1], [0, 2.2]].map(([x, y]) => new Vector2(x, y))), door = new Path()
+  door.moveTo(-0.46, 0.1).lineTo(-0.46, 0.7).absarc(0, 0.7, 0.46, Math.PI, 0, true).lineTo(0.46, 0.1); front.holes.push(door)
+  const group = new Maker().add(wood, cut(front, 0.12, 0.02).translate(0, 0, 0.72), new BoxGeometry(2.5, 0.12, 2).translate(0, 0.06, 0))
+    .add(dark, cut([[-1.1, 0.1], [1.1, 0.1], [0, 2.2]], 0.06, 0.01).translate(0, 0, 0.45), cut([[-1.1, 0.1], [1.1, 0.1], [0, 2.2]], 0.08, 0.02).translate(0, 0, -0.75))
+    .add(red, ...[-1, 1].map(k => drape(new RoundedBoxGeometry(0.17, long + 0.12, 1.9, 3, 0.06)).rotateZ(k * lean).translate(k * (W / 2 + 0.04), H / 2 + 0.06, 0)))
+    .add(thread, ...[-1, 1].flatMap(k => Array.from({ length: 11 }, (_, i) => new CapsuleGeometry(0.02, 0.11, 2, 5).rotateZ(k * lean).translate(k * (W + 0.04) * (1 - (i + 0.5) / 11), H * (i + 0.5) / 11 + 0.06, 0.955))))
+    .add(hard('#ffc531', 0.25, 0.6), new TorusGeometry(0.1, 0.028, 8, 20).translate(0.72, 0.3, 0.83)).build()
+  const name = plain('#ffffff', { map: painted(512, 144, (c, w, h) => { c.fillStyle = '#ffe2a8'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a2a18'; c.font = '700 118px Grandstander Variable, sans-serif'; c.textAlign = 'center'; c.fillText('PATCH', w / 2, 114) }) })
+  const plate = new Mesh(new RoundedBoxGeometry(1.42, 0.4, 0.1, 3, 0.04).translate(0, 1.48, 0.95), [wood, wood, wood, wood, name, wood]); plate.castShadow = plate.receiveShadow = true; group.add(plate)
+  return group
 })

@@ -1,4 +1,4 @@
-"""The logo: stuffed letters in the fabrics of the four worlds, sewn to a cream backing, with Patch looking over the end and his stitch getting away.
+"""The logo: stuffed letters in the fabrics of the four worlds, sewn to a cream backing, with Patch in a kennel for an A.
 blender -b --factory-startup --python-exit-code 1 -P scripts/logo.py -- <Grandstander 700 as a .ttf> [width] -> brand/logo.png
 docs/artwork.md says how to make the .ttf from the npm package."""
 import math
@@ -176,50 +176,74 @@ def wire(points, r, material):
 
 
 red = felt(RED, 0.7)
-row('PATCH', 2.95, -1.12, 0.84, [felt('#6cbb3a'), felt('#dc6b2c', 0.7, 'cord'), felt('#4f93d8', 0.75, 'knit'), felt('#c98046', 0.4, 'wood'), felt('#6cbb3a')], 0.3, 0.01)
-row('DASH', 3.95, -0.2, -2.14, [red] * 4, 0.36, 0, 0.2)
-# He's off: stitches left behind.
-for x, y, long in ((-5.02, -0.3, 0.5), (-5.22, -0.92, 0.38), (-5.36, -1.54, 0.26)):
-    ball((x, y, 0), (long, 0.13, 0.13), red)
+row('DASH', 3.95, -0.28, -2.14, [red] * 4, 0.36, 0, 0.2)
 
-# Patch, looking over the end.
-X, Y = 4.05, 1.72
+# PATCH, with his kennel for its A.
+SIZE, GAP, HOUSE = 3.05, 0.25, 3.1
+colours = [felt('#6cbb3a'), None, felt('#4f93d8', 0.75, 'knit'), felt('#ff9f3c', 0.7, 'cord'), felt('#6cbb3a')]
+wide = [HOUSE if c == 'A' else width(c, SIZE) for c in 'PATCH']
+x = -(sum(wide) + GAP * 4) / 2
+for i, (c, w) in enumerate(zip('PATCH', wide)):
+    at = x + w / 2; x += w + GAP
+    if c == 'A':
+        X, Y = at, 0.82
+    else:
+        letter(c, SIZE, at, 0.86 - 0.01 * at * at, -0.02 * at + (0.035 if i % 2 else -0.035), colours[i], 0)
+
+# The kennel: a dark doorway between two planks, which meet at the top, with a board across for the bar of the A.
 wool, pale, tuft, brown, patch, ink, shine = felt('#e9d9b6', 1.2), felt('#f7edd6', 1.2), felt('#f2e6c9', 1.2), felt('#8a5230', 1.2), felt('#ff5a2c', 0.9), shiny('#0b0a10'), shiny('#ffffff')
-bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=1.42, depth=0.16, location=(X, Y, -0.3))
-o = bpy.context.object; o.data.materials.append(backing)
-b = o.modifiers.new('soft', 'BEVEL'); b.width, b.segments = 0.07, 6; bpy.ops.object.shade_smooth()
+H, W = 2.72, HOUSE / 2
+flat([(X - W - 0.17, Y - 0.2), (X + W + 0.17, Y - 0.2), (X + W + 0.17, Y + 0.12), (X + 0.3, Y + H + 0.22), (X - 0.3, Y + H + 0.22), (X - W - 0.17, Y + 0.12)], -0.16, 0.05, 0.09, backing)
+flat([(X - W + 0.3, Y + 0.02), (X + W - 0.3, Y + 0.02), (X, Y + H - 0.35)], -0.02, 0.03, 0.03, felt('#3a2018', 0.9))
+roof = felt('#dc4a2c', 0.7, 'cord')
+for k in (-1, 1):
+    foot, top = Vector((k * (W - 0.25), 0.26, 0)), Vector((k * 0.02, H - 0.24, 0)); way = (top - foot).normalized(); out = Vector((way.y, -way.x, 0)) * 0.24
+    flat([tuple((Vector((X, Y, 0)) + v)[:2]) for v in (foot - out, foot + out, top + out, top - out)], 0.12 + 0.02 * k, 0.07, 0.1, roof)
+    for side in (-0.16, 0.16):
+        o = out.normalized() * side; stitches([Vector((X, Y, 0)) + foot + o, Vector((X, Y, 0)) + top + o], 0.3 + 0.02 * k, 0.14, 0.1, 0.024, False)
+flat([(X - 0.78, Y + 1.42), (X + 0.78, Y + 1.42), (X + 0.6, Y + 1.8), (X - 0.6, Y + 1.8)], 0.3, 0.04, 0.05, felt('#c98046', 0.4, 'wood'))
+
+# Patch, looking out. F is how big he is.
+F, Y = 0.71, Y + 0.68
+def at(x, y, z):
+    return (X + x * F, Y + y * F, 0.42 + z * F)
+
+
+def bit(place, scale, material, turn=0.0):
+    ball(at(*place), [k * F for k in scale], material, turn)
+
+
 for i in range(34):  # scruffy all the way round
     a = i / 34 * math.tau; k = 1.04 + 0.06 * math.sin(i * 2.4)
-    ball((X + math.cos(a) * k, Y + math.sin(a) * k * 0.95, -0.02 + 0.05 * (i % 2)), (0.27, 0.1, 0.09), [wool, tuft, pale][i % 3], a - 0.5)
-disc((X, Y, 0.1), 1.12, 0.5, wool, 1, 0.95)
-for i, x in enumerate((-0.24, 0.0, 0.24)):
-    ball((X + x, Y + 1.08 - abs(x) * 0.3, 0.3), (0.3, 0.1, 0.1), tuft, math.pi / 2 - x * 1.6)
-ball((X + 0.78, Y + 1.12, 0.2), (0.62, 0.26, 0.14), wool, 1.0); ball((X + 0.8, Y + 1.14, 0.31), (0.42, 0.14, 0.07), felt('#f3a593', 1), 1.0)
-ball((X - 1.02, Y + 0.42, 0.5), (0.66, 0.31, 0.16), brown, 1.0)
-disc((X - 0.42, Y + 0.18, 0.5), 0.47, 0.14, patch)
+    bit((math.cos(a) * k, math.sin(a) * k * 0.95, -0.02 + 0.05 * (i % 2)), (0.27, 0.1, 0.09), [wool, tuft, pale][i % 3], a - 0.5)
+bit((0, 0, 0.1), (1.12, 1.064, 0.5), wool)
+for x in (-0.24, 0.0, 0.24):
+    bit((x, 1.08 - abs(x) * 0.3, 0.3), (0.3, 0.1, 0.1), tuft, math.pi / 2 - x * 1.6)
+bit((0.78, 1.12, 0.2), (0.62, 0.26, 0.14), wool, 1.0); bit((0.8, 1.14, 0.31), (0.42, 0.14, 0.07), felt('#f3a593', 1), 1.0)
+bit((-1.02, 0.42, 0.5), (0.66, 0.31, 0.16), brown, 1.0)
+bit((-0.42, 0.18, 0.5), (0.47, 0.47, 0.14), patch)
 for i in range(10):
     a = i / 10 * math.tau + 0.2
-    ball((X - 0.42 + math.cos(a) * 0.45, Y + 0.18 + math.sin(a) * 0.45, 0.6), (0.11, 0.028, 0.03), thread, a)
+    bit((-0.42 + math.cos(a) * 0.45, 0.18 + math.sin(a) * 0.45, 0.6), (0.11, 0.028, 0.03), thread, a)
 for x in (-0.4, 0.44):
-    disc((X + x, Y + 0.16, 0.66), 0.2, 0.1, ink, 0.86, 1.15); disc((X + x + 0.06, Y + 0.26, 0.755), 0.058, 0.03, shine)
-disc((X + 0.03, Y - 0.38, 0.62), 0.5, 0.3, pale, 1.05, 0.8)
-disc((X + 0.03, Y - 0.72, 0.8), 0.17, 0.08, felt('#f0567c', 1), 0.85, 1.35)
-wire([(X - 0.3, Y - 0.5, 0.88), (X - 0.16, Y - 0.66, 0.92), (X + 0.03, Y - 0.5, 0.95), (X + 0.22, Y - 0.66, 0.92), (X + 0.36, Y - 0.5, 0.88)], 0.03, ink)
-disc((X + 0.03, Y - 0.17, 0.92), 0.21, 0.13, ink, 1.2, 0.85); disc((X - 0.03, Y - 0.1, 1.04), 0.05, 0.02, shine, 1.5, 0.8)
+    bit((x, 0.16, 0.66), (0.172, 0.23, 0.1), ink); bit((x + 0.06, 0.26, 0.755), (0.058, 0.058, 0.03), shine)
+bit((0.03, -0.38, 0.62), (0.525, 0.4, 0.3), pale)
+bit((0.03, -0.72, 0.8), (0.145, 0.23, 0.08), felt('#f0567c', 1))
+wire([at(*p) for p in ((-0.3, -0.5, 0.88), (-0.16, -0.66, 0.92), (0.03, -0.5, 0.95), (0.22, -0.66, 0.92), (0.36, -0.5, 0.88))], 0.03 * F, ink)
+bit((0.03, -0.17, 0.92), (0.252, 0.18, 0.13), ink); bit((-0.03, -0.1, 1.04), (0.075, 0.04, 0.02), shine)
+# His paws, on the step.
+for x in (-0.86, 0.9):
+    bit((x, -0.98, 0.75), (0.34, 0.24, 0.24), pale if x < 0 else brown)
+    for k in (-0.11, 0.11):
+        bit((x + k, -1.06, 0.98), (0.022, 0.09, 0.03), ink)
 
 # The rest of the name, on a strip of felt.
-strip = [(-5.0, -2.26), (4.3, -2.26), (4.3, -3.2), (-5.0, -3.2), (-4.64, -2.73)]
+strip = [(-4.95, -2.26), (4.95, -2.26), (4.6, -2.73), (4.95, -3.2), (-4.95, -3.2), (-4.6, -2.73)]
 flat(strip, 0.5, 0.03, 0.05, felt('#ffc02e'))
 thread = felt('#1d3a30', 2, bump=0.4)
 for y in (-2.36, -3.1):
-    stitches([Vector((-4.6, y, 0)), Vector((4.1, y, 0))], 0.58, 0.15, 0.1, 0.022, False)
-text('THE RUNAWAY STITCH', 0.72, 0.0, 0.02, 0.013, 0, (-0.2, -2.98, 0.62), felt('#1d3a30', 2, bump=0.4), 1.06)
-
-# His stitch: it comes out of the strip, makes a loop, and it's gone.
-LX, LY = 4.92, -2.2
-wire([(3.6, -2.73, 0.45), (4.3, -2.95, 0.62), (4.9, -2.98, 0.7), (5.5, -2.5, 0.72), (5.45, -1.62, 0.75), (4.92, -1.36, 0.8), (4.4, -1.62, 0.85), (4.4, -2.45, 0.9), (4.95, -2.95, 0.95), (5.45, -3.08, 0.95)], 0.15, red)
-for x in (-0.17, 0.19):
-    disc((LX + x, -1.5, 1.0), 0.19, 0.1, shine); disc((LX + x + 0.05, -1.5, 1.09), 0.095, 0.04, ink)
+    stitches([Vector((-4.6, y, 0)), Vector((4.6, y, 0))], 0.58, 0.15, 0.1, 0.022, False)
+text('THE RUNAWAY STITCH', 0.72, 0.0, 0.02, 0.013, 0, (0, -2.98, 0.62), felt('#1d3a30', 2, bump=0.4), 1.06)
 
 # One warm lamp, up and to the left, and a cool one to fill the shadows.
 for kind, place, size, power, color in (('AREA', (-7, 9, 13), 5, 4300, '#ffe9c8'), ('AREA', (9, -3, 12), 9, 900, '#a9c4ff'), ('AREA', (0, -10, 7), 8, 380, '#ffc0d0')):
@@ -228,8 +252,8 @@ for kind, place, size, power, color in (('AREA', (-7, 9, 13), 5, 4300, '#ffe9c8'
     o.rotation_euler = (Vector((0, -0.4, 0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 scene.world = bpy.data.worlds.new('room'); scene.world.use_nodes = True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value = (0.32, 0.34, 0.45, 1); scene.world.node_tree.nodes['Background'].inputs[1].default_value = 0.6
-cam = bpy.data.cameras.new('camera'); cam.type, cam.ortho_scale = 'ORTHO', 11.4
-o = bpy.data.objects.new('camera', cam); o.location = (0, 0.0, 20); scene.collection.objects.link(o); scene.camera = o
+cam = bpy.data.cameras.new('camera'); cam.type, cam.ortho_scale = 'ORTHO', 11.95
+o = bpy.data.objects.new('camera', cam); o.location = (0, 0.31, 20); scene.collection.objects.link(o); scene.camera = o
 
 scene.render.engine = 'CYCLES'
 prefs = bpy.context.preferences.addons['cycles'].preferences

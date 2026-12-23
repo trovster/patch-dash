@@ -47,7 +47,7 @@ button:active { translate: 0 2px; scale: 0.97; box-shadow: inset 0 3px 7px rgb(0
 .round { width: 50px; height: 50px; border-radius: 50%; }
 .round svg { width: 28px; height: 28px; }
 
-/* Title: the quilt, beside Denim and Patch or above them. */
+/* Title: the quilt, beside Patch and his kennel or above them. */
 /* It hides slowly but shows at once, so that a square can take the focus straight away. */
 #title { position: absolute; inset: 0; pointer-events: none; text-align: center; transition: opacity 0.3s; }
 #title button { pointer-events: auto; }
