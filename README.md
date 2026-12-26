@@ -4,6 +4,10 @@
 
 > **Leap seam to seam.**
 
+[![Play Patch Dash: The Runaway Stitch](play-the-game.svg)](https://patch-dash.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/patch-dash/)
+
 A side-scrolling platformer, built with three.js. Patch, a scruffy knitted puppy, has popped a stitch, and it's running away. Chase it through twelve levels in four worlds: felt meadows, corduroy canyons, woolly snow and the inside of a sewing box.
 
 **Every stitch in a seam makes a dash.** The red stitches come in seams of 10. Collect a whole one without missing any and Patch does a **Patch dash**: 2.5 seconds, half as fast again, straight through anything in the way. The next seam starts about where the dash ends, so a good run is one dash after another.
