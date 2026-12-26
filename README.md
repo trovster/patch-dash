@@ -1,6 +1,6 @@
-# Patch Dash: The Runaway Stitch
-
 ![Patch Dash: The Runaway Stitch. Leap seam to seam.](public/assets/img/og-image.jpg)
+
+# Patch Dash: The Runaway Stitch
 
 > **Leap seam to seam.**
 
